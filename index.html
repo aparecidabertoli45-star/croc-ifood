@@ -3,79 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Abrindo no iFood…</title>
+<title>Croc Franguinho no iFood</title>
 <meta name="robots" content="noindex">
 <style>
   *{box-sizing:border-box}
   body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
        font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#fff;color:#3f3e3e}
   .box{width:100%;max-width:360px;padding:32px 24px;text-align:center}
-  .logo{width:72px;height:72px;border-radius:18px;background:#ea1d2c;color:#fff;font-weight:800;
-        font-size:22px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px}
+  .logo{width:96px;height:96px;border-radius:24px;background:#ea1d2c;display:flex;align-items:center;
+        justify-content:center;margin:0 auto 20px;box-shadow:0 6px 18px rgba(234,29,44,.25)}
+  .logo svg{width:70px;height:auto}
   h1{font-size:20px;margin:0 0 8px}
   p{font-size:15px;color:#717171;margin:0 0 24px;line-height:1.4}
   .btn{display:block;width:100%;padding:16px;border-radius:12px;font-size:17px;font-weight:700;
-       text-decoration:none;margin-bottom:12px}
-  .main{background:#ea1d2c;color:#fff}
-  .alt{background:#f2f2f2;color:#3f3e3e;font-weight:600;font-size:15px}
-  .hint{font-size:13px;color:#a6a6a6;margin-top:16px;display:none}
+       text-decoration:none;background:#ea1d2c;color:#fff}
+  .small{display:none;margin-top:18px;font-size:14px;color:#717171}
+  .small a{color:#ea1d2c;font-weight:600}
 </style>
 </head>
 <body>
 <div class="box">
-  <div class="logo">iFood</div>
-  <h1 id="title">Abrindo a loja no app…</h1>
-  <p>Se o app do iFood não abrir sozinho, toque no botão abaixo.</p>
-  <a id="open" class="btn main" href="#">Abrir no app do iFood</a>
-  <a id="web" class="btn alt" href="#">Não tenho o app (abrir no site)</a>
-  <div id="hint" class="hint">No iPhone, se nada acontecer, toque em ••• no canto da tela e escolha “Abrir no navegador”.</div>
+  <div class="logo" aria-label="iFood">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1004 530.58" role="img" aria-label="iFood"><path d="M-4,529.31H72.41l42.46-211.2H38.45ZM42.66,292.92h76.73L132,229.73H55.3Zm59.47,295.82h76.42l46.69-228.18h57.31L291,318.11H234.79l2.13-9.55c3.18-18,9.55-38.21,38.2-38.21,17,0,32.91,1.06,48.82,8.49l8.5-44.57a167.8,167.8,0,0,0-55.19-9.56c-61.56,0-104,36.09-119.93,93.4H130.79l-8.49,42.45h26.53Z" transform="translate(4 -224.71)" fill="#fff"/><path d="M344.11,533.56c90.21,0,152.83-81.73,152.83-148.59,0-49.88-45.64-71.11-90.21-71.11C308,313.86,253.9,402,253.9,462.45c0,49.88,46.7,71.11,90.21,71.11m242,0c90.21,0,152.83-81.73,152.83-148.59,0-49.88-46.7-71.11-91.28-71.11-98.7,0-152.82,88.09-152.82,148.59,0,49.88,47.76,71.11,91.27,71.11m277-4.25h75.35L1000,229H923.59l-18.05,89.15-31.84-3.18c-74.29,0-142.21,95.51-142.21,163.44,0,27.59,18,55.19,48.82,55.19,43.51,0,74.29-21.23,87-42.46h4.24ZM627.48,687.45a295,295,0,0,1-212.26,66.86c-100.83-6.37-173-83.85-185.73-165.57h4.24c23.35,51,79.6,98.71,148.59,106.13,70,8.49,153.89-23.34,199.52-66.86L530.9,588.74H684.79l-34,163.45-22.29-63.68Z" transform="translate(4 -224.71)" fill="#fff"/></svg>
+  </div>
+  <h1>Croc Franguinho no iFood</h1>
+  <p>Toque em continuar para abrir esta página no app do iFood.</p>
+  <a id="open" class="btn" href="#">Continuar: abrir no app do iFood</a>
+  <div id="dl" class="small">Ainda não tem o app? <a id="store" href="#">Baixe o iFood aqui</a></div>
 </div>
 <script>
 /* ======== CONFIGURE AQUI ======== */
-// Cole o link da sua loja no iFood (o link do navegador, que termina com um código longo).
 var LINK_DA_LOJA = "https://www.ifood.com.br/delivery/vila-velha-es/croc-franguinho-residencial-coqueiral/47cd4bb0-b243-41c9-886e-483bc3a9c356";
-var NOME_DA_LOJA = "Croc Franguinho"; // opcional, ex.: "Pizzaria do João"
 /* ================================ */
-
 (function () {
-  // Também aceita ?u=LINK na URL, para usar uma página só para várias lojas.
   var q = new URLSearchParams(location.search).get("u");
   var webUrl = q || LINK_DA_LOJA;
   var m = webUrl.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
-  var id = m ? m[0] : null;
+  var id = m ? m[0] : "";
 
-  if (NOME_DA_LOJA) document.getElementById("title").textContent = "Abrindo " + NOME_DA_LOJA + " no iFood…";
+  var PLAY = "https://play.google.com/store/apps/details?id=br.com.brainweb.ifood";
+  var APPSTORE = "https://apps.apple.com/br/app/ifood/id483017239";
 
   var ua = navigator.userAgent || "";
   var isAndroid = /Android/i.test(ua);
   var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  var inApp = /Instagram|FBAN|FBAV|FB_IAB|Threads|TikTok|musical_ly|Line\//i.test(ua);
 
-  var appUrl;
-  if (!id) {
-    appUrl = webUrl;
-  } else if (isAndroid) {
-    // Intent do Android: abre o app; se não estiver instalado, cai no site da loja.
-    appUrl = "intent://restaurant/" + id +
-      "#Intent;scheme=ifood;package=br.com.brainweb.ifood;S.browser_fallback_url=" +
-      encodeURIComponent(webUrl) + ";end";
-  } else {
-    appUrl = "ifood://restaurant/" + id;
-  }
+  var appUrl = isAndroid
+    // Android: abre o app; se não tiver o app, vai para a Play Store baixar.
+    ? "intent://restaurant/" + id + "#Intent;scheme=ifood;package=br.com.brainweb.ifood;S.browser_fallback_url=" + encodeURIComponent(PLAY) + ";end"
+    : "ifood://restaurant/" + id;
 
   document.getElementById("open").href = appUrl;
-  document.getElementById("web").href = webUrl;
+  document.getElementById("store").href = isAndroid ? PLAY : APPSTORE;
 
-  // Computador: vai direto para o site.
+  // Computador: vai direto para a loja no site do iFood.
   if (!isAndroid && !isIOS) { location.replace(webUrl); return; }
 
   // Celular: tenta abrir o app automaticamente.
   setTimeout(function () { location.href = appUrl; }, 150);
 
-  // iPhone sem o app (ou com bloqueio do navegador do Instagram): mostra a dica.
-  if (isIOS && inApp) setTimeout(function () {
-    document.getElementById("hint").style.display = "block";
-  }, 2000);
+  // Se depois de alguns segundos a pessoa ainda estiver aqui, mostra o link para baixar o app.
+  setTimeout(function () { if (!document.hidden) document.getElementById("dl").style.display = "block"; }, 3500);
 })();
 </script>
 </body>
