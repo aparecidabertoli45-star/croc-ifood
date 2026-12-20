@@ -74,7 +74,7 @@ var LINK_DA_LOJA = "https://www.ifood.com.br/delivery/vila-velha-es/croc-frangui
   document.getElementById("store").href = isAndroid ? PLAY : APPSTORE;
 
   // Computador: vai direto para a loja no site do iFood.
-  if (!isAndroid && !isIOS) { location.replace(webUrl); return; }
+  if (!isAndroid && !isIOS) { setTimeout(function () { location.replace(webUrl); }, 800); return; }
 
   // Celular: tenta abrir o app automaticamente.
   // Espera um pouco para o Pixel da Meta registrar a visita antes de sair da página.
