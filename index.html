@@ -20,6 +20,23 @@
   .small{display:none;margin-top:18px;font-size:14px;color:#717171}
   .small a{color:#ea1d2c;font-weight:600}
 </style>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1478929617115234');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1478929617115234&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
 </head>
 <body>
 <div class="box">
@@ -60,7 +77,8 @@ var LINK_DA_LOJA = "https://www.ifood.com.br/delivery/vila-velha-es/croc-frangui
   if (!isAndroid && !isIOS) { location.replace(webUrl); return; }
 
   // Celular: tenta abrir o app automaticamente.
-  setTimeout(function () { location.href = appUrl; }, 150);
+  // Espera um pouco para o Pixel da Meta registrar a visita antes de sair da página.
+  setTimeout(function () { location.href = appUrl; }, 800);
 
   // Se depois de alguns segundos a pessoa ainda estiver aqui, mostra o link para baixar o app.
   setTimeout(function () { if (!document.hidden) document.getElementById("dl").style.display = "block"; }, 3500);
