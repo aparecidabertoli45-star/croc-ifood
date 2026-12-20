@@ -64,24 +64,53 @@ var LINK_DA_LOJA = "https://www.ifood.com.br/delivery/vila-velha-es/croc-frangui
   var ua = navigator.userAgent || "";
   var isAndroid = /Android/i.test(ua);
   var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var isMobile = isAndroid || isIOS;
 
   var appUrl = isAndroid
     // Android: abre o app; se não tiver o app, vai para a Play Store baixar.
     ? "intent://restaurant/" + id + "#Intent;scheme=ifood;package=br.com.brainweb.ifood;S.browser_fallback_url=" + encodeURIComponent(PLAY) + ";end"
     : "ifood://restaurant/" + id;
+  var target = isMobile ? appUrl : webUrl;
 
-  document.getElementById("open").href = appUrl;
+  /* ---- Pixel da Meta: ViewContent ao carregar, ClickIFood uma vez só ---- */
+  try {
+    if (window.fbq) fbq('track', 'ViewContent', {
+      content_name: 'Croc Franguinho - iFood',
+      content_category: 'restaurant'
+    });
+  } catch (e) {}
+
+  var fired = false;
+  function fire(method) {
+    if (fired) return;
+    fired = true;
+    try {
+      if (window.fbq) fbq('trackCustom', 'ClickIFood', {
+        method: method, destination: 'ifood', store: 'croc_franguinho'
+      });
+    } catch (e) {}
+  }
+
+  var link = document.getElementById("open");
+  link.href = target;
+  // O clique segue direto para o app (sem atraso): no iPhone, o navegador do
+  // Instagram só deixa abrir o app se for no próprio toque. A página continua
+  // aberta por trás, então o evento termina de ser enviado.
+  link.addEventListener("click", function () { fire("click"); });
   document.getElementById("store").href = isAndroid ? PLAY : APPSTORE;
 
-  // Computador: vai direto para a loja no site do iFood.
-  if (!isAndroid && !isIOS) { setTimeout(function () { location.replace(webUrl); }, 800); return; }
+  // Abertura automática: espera ~1,4 s, registra o evento e sai 350 ms depois.
+  setTimeout(function () {
+    fire("auto");
+    setTimeout(function () {
+      if (isMobile) location.href = target; else location.replace(target);
+    }, 350);
+  }, 1400);
 
-  // Celular: tenta abrir o app automaticamente.
-  // Espera um pouco para o Pixel da Meta registrar a visita antes de sair da página.
-  setTimeout(function () { location.href = appUrl; }, 800);
-
-  // Se depois de alguns segundos a pessoa ainda estiver aqui, mostra o link para baixar o app.
-  setTimeout(function () { if (!document.hidden) document.getElementById("dl").style.display = "block"; }, 3500);
+  // Se a pessoa ainda estiver aqui depois de alguns segundos, mostra o link para baixar o app.
+  if (isMobile) setTimeout(function () {
+    if (!document.hidden) document.getElementById("dl").style.display = "block";
+  }, 4000);
 })();
 </script>
 </body>
