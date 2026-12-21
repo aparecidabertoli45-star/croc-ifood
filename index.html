@@ -48,9 +48,9 @@
       });
       // sendBeacon sobrevive ao redirecionamento; fetch keepalive é o plano B.
       if (navigator.sendBeacon) {
-        navigator.sendBeacon(TRACKER_URL + '/api/click', new Blob([payload], { type: 'application/json' }));
+        navigator.sendBeacon(TRACKER_URL + '/api/click', new Blob([payload], { type: 'text/plain' }));
       } else {
-        fetch(TRACKER_URL + '/api/click', { method: 'POST', body: payload, keepalive: true, headers: { 'Content-Type': 'application/json' } });
+        fetch(TRACKER_URL + '/api/click', { method: 'POST', body: payload, keepalive: true, headers: { 'Content-Type': 'text/plain' } });
       }
     } catch (e) { /* rastreamento nunca pode travar o pedido */ }
   }
