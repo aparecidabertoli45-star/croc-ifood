@@ -1,117 +1,81 @@
-<!DOCTYPE html>
+<!--
+  Página ponte do Croc Franguinho com rastreador iFood → Meta.
+  Pixel 1478929617115234, PageView + ViewContent, ClickIFood uma única vez
+  e redirecionamento para a loja em ~1,75s. Antes de redirecionar, envia a
+  sessão do clique ao rastreador via sendBeacon (fbclid, _fbp, _fbc, UTMs).
+-->
+<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Croc Franguinho no iFood</title>
-<meta name="robots" content="noindex">
-<style>
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
-       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#fff;color:#3f3e3e}
-  .box{width:100%;max-width:360px;padding:32px 24px;text-align:center}
-  .logo{width:96px;height:96px;border-radius:24px;background:#ea1d2c;display:flex;align-items:center;
-        justify-content:center;margin:0 auto 20px;box-shadow:0 6px 18px rgba(234,29,44,.25)}
-  .logo svg{width:70px;height:auto}
-  h1{font-size:20px;margin:0 0 8px}
-  p{font-size:15px;color:#717171;margin:0 0 24px;line-height:1.4}
-  .btn{display:block;width:100%;padding:16px;border-radius:12px;font-size:17px;font-weight:700;
-       text-decoration:none;background:#ea1d2c;color:#fff}
-  .small{display:none;margin-top:18px;font-size:14px;color:#717171}
-  .small a{color:#ea1d2c;font-weight:600}
-</style>
-<!-- Meta Pixel Code -->
 <script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '1478929617115234');
-fbq('track', 'PageView');
-</script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=1478929617115234&ev=PageView&noscript=1"
-/></noscript>
-<!-- End Meta Pixel Code -->
-</head>
-<body>
-<div class="box">
-  <div class="logo" aria-label="iFood">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1004 530.58" role="img" aria-label="iFood"><path d="M-4,529.31H72.41l42.46-211.2H38.45ZM42.66,292.92h76.73L132,229.73H55.3Zm59.47,295.82h76.42l46.69-228.18h57.31L291,318.11H234.79l2.13-9.55c3.18-18,9.55-38.21,38.2-38.21,17,0,32.91,1.06,48.82,8.49l8.5-44.57a167.8,167.8,0,0,0-55.19-9.56c-61.56,0-104,36.09-119.93,93.4H130.79l-8.49,42.45h26.53Z" transform="translate(4 -224.71)" fill="#fff"/><path d="M344.11,533.56c90.21,0,152.83-81.73,152.83-148.59,0-49.88-45.64-71.11-90.21-71.11C308,313.86,253.9,402,253.9,462.45c0,49.88,46.7,71.11,90.21,71.11m242,0c90.21,0,152.83-81.73,152.83-148.59,0-49.88-46.7-71.11-91.28-71.11-98.7,0-152.82,88.09-152.82,148.59,0,49.88,47.76,71.11,91.27,71.11m277-4.25h75.35L1000,229H923.59l-18.05,89.15-31.84-3.18c-74.29,0-142.21,95.51-142.21,163.44,0,27.59,18,55.19,48.82,55.19,43.51,0,74.29-21.23,87-42.46h4.24ZM627.48,687.45a295,295,0,0,1-212.26,66.86c-100.83-6.37-173-83.85-185.73-165.57h4.24c23.35,51,79.6,98.71,148.59,106.13,70,8.49,153.89-23.34,199.52-66.86L530.9,588.74H684.79l-34,163.45-22.29-63.68Z" transform="translate(4 -224.71)" fill="#fff"/></svg>
-  </div>
-  <h1>Croc Franguinho no iFood</h1>
-  <p>Toque em continuar para abrir esta página no app do iFood.</p>
-  <a id="open" class="btn" href="#">Continuar: abrir no app do iFood</a>
-  <div id="dl" class="small">Ainda não tem o app? <a id="store" href="#">Baixe o iFood aqui</a></div>
-</div>
-<script>
-/* ======== CONFIGURE AQUI ======== */
-var LINK_DA_LOJA = "https://www.ifood.com.br/delivery/vila-velha-es/croc-franguinho-residencial-coqueiral/47cd4bb0-b243-41c9-886e-483bc3a9c356";
-/* ================================ */
-(function () {
-  var q = new URLSearchParams(location.search).get("u");
-  var webUrl = q || LINK_DA_LOJA;
-  var m = webUrl.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
-  var id = m ? m[0] : "";
+  var TRACKER_URL = 'https://rastreador-croc.vercel.app'; // domínio do projeto Vercel do rastreador
+  var PIXEL_ID = '1478929617115234';
+  var IFOOD_STORE_URL = 'https://www.ifood.com.br/delivery/vila-velha-es/croc-franguinho-residencial-coqueiral/47cd4bb0-b243-41c9-886e-483bc3a9c356';
 
-  var PLAY = "https://play.google.com/store/apps/details?id=br.com.brainweb.ifood";
-  var APPSTORE = "https://apps.apple.com/br/app/ifood/id483017239";
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+  document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', PIXEL_ID);
+  fbq('track', 'PageView');
+  fbq('track', 'ViewContent', { content_name: 'Croc Franguinho - iFood' });
 
-  var ua = navigator.userAgent || "";
-  var isAndroid = /Android/i.test(ua);
-  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  var isMobile = isAndroid || isIOS;
-
-  var appUrl = isAndroid
-    // Android: abre o app; se não tiver o app, vai para a Play Store baixar.
-    ? "intent://restaurant/" + id + "#Intent;scheme=ifood;package=br.com.brainweb.ifood;S.browser_fallback_url=" + encodeURIComponent(PLAY) + ";end"
-    : "ifood://restaurant/" + id;
-  var target = isMobile ? appUrl : webUrl;
-
-  /* ---- Pixel da Meta: ViewContent ao carregar, ClickIFood uma vez só ---- */
-  try {
-    if (window.fbq) fbq('track', 'ViewContent', {
-      content_name: 'Croc Franguinho - iFood',
-      content_category: 'restaurant'
-    });
-  } catch (e) {}
-
-  var fired = false;
-  function fire(method) {
-    if (fired) return;
-    fired = true;
-    try {
-      if (window.fbq) fbq('trackCustom', 'ClickIFood', {
-        method: method, destination: 'ifood', store: 'croc_franguinho'
-      });
-    } catch (e) {}
+  function cookie(name) {
+    var m = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+    return m ? decodeURIComponent(m[2]) : '';
   }
 
-  var link = document.getElementById("open");
-  link.href = target;
-  // O clique segue direto para o app (sem atraso): no iPhone, o navegador do
-  // Instagram só deixa abrir o app se for no próprio toque. A página continua
-  // aberta por trás, então o evento termina de ser enviado.
-  link.addEventListener("click", function () { fire("click"); });
-  document.getElementById("store").href = isAndroid ? PLAY : APPSTORE;
+  function sendClickSession() {
+    try {
+      var params = new URLSearchParams(location.search);
+      var fbclid = params.get('fbclid') || '';
+      var fbc = cookie('_fbc');
+      if (!fbc && fbclid) fbc = 'fb.1.' + Date.now() + '.' + fbclid;
+      var payload = JSON.stringify({
+        fbclid: fbclid,
+        fbp: cookie('_fbp'),
+        fbc: fbc,
+        utm_source: params.get('utm_source') || '',
+        utm_medium: params.get('utm_medium') || '',
+        utm_campaign: params.get('utm_campaign') || '',
+        utm_content: params.get('utm_content') || '',
+        userAgent: navigator.userAgent,
+        pageUrl: location.href
+      });
+      // sendBeacon sobrevive ao redirecionamento; fetch keepalive é o plano B.
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(TRACKER_URL + '/api/click', new Blob([payload], { type: 'application/json' }));
+      } else {
+        fetch(TRACKER_URL + '/api/click', { method: 'POST', body: payload, keepalive: true, headers: { 'Content-Type': 'application/json' } });
+      }
+    } catch (e) { /* rastreamento nunca pode travar o pedido */ }
+  }
 
-  // Abertura automática: espera ~1,4 s, registra o evento e sai 350 ms depois.
-  setTimeout(function () {
-    fire("auto");
-    setTimeout(function () {
-      if (isMobile) location.href = target; else location.replace(target);
-    }, 350);
-  }, 1400);
+  var clickSent = false;
+  function goToIfood(method) {
+    if (clickSent) return;
+    clickSent = true;
+    sendClickSession();
+    fbq('trackCustom', 'ClickIFood', { method: method });
+    setTimeout(function () { location.href = IFOOD_STORE_URL; }, 350);
+  }
 
-  // Se a pessoa ainda estiver aqui depois de alguns segundos, mostra o link para baixar o app.
-  if (isMobile) setTimeout(function () {
-    if (!document.hidden) document.getElementById("dl").style.display = "block";
-  }, 4000);
-})();
+  document.addEventListener('DOMContentLoaded', function () {
+    var btn = document.getElementById('open');
+    if (btn) btn.addEventListener('click', function (ev) { ev.preventDefault(); goToIfood('click'); });
+    // Redirecionamento automático em ~1,4s + 350ms do evento = ~1,75s (igual ao atual).
+    setTimeout(function () { goToIfood('auto'); }, 1400);
+  });
 </script>
+<style>body{font-family:system-ui,sans-serif;text-align:center;padding:48px 16px}a{display:inline-block;background:#ea1d2c;color:#fff;padding:14px 22px;border-radius:10px;text-decoration:none;font-weight:600}</style>
+</head>
+<body>
+<h1>Croc Franguinho 🍗</h1>
+<p>Frango crocante na panko em Vila Velha — delivery hoje, 18h às 23h.</p>
+<a id="open" href="https://www.ifood.com.br/delivery/vila-velha-es/croc-franguinho-residencial-coqueiral/47cd4bb0-b243-41c9-886e-483bc3a9c356">Continuar: abrir no app do iFood</a>
 </body>
 </html>
