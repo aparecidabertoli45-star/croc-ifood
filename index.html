@@ -1,7 +1,7 @@
 <!--
   Página ponte do Croc Franguinho com rastreador iFood → Meta.
   Pixel 1478929617115234, PageView + ViewContent, ClickIFood uma única vez
-  e abertura da loja no app do iFood em ~1,75s. Antes de abrir, envia a
+  e abertura da loja no app do iFood em até ~0,4s no celular. Antes de abrir, envia a
   sessão do clique ao rastreador via sendBeacon (fbclid, _fbp, _fbc, UTMs).
 -->
 <!doctype html>
@@ -86,13 +86,25 @@
     var tapped = false;
     btn.addEventListener('click', function () { tapped = true; track('click'); });
 
-    // Abertura automática em ~1,4s + 350ms do evento = ~1,75s.
     // Quem já tocou no botão não é redirecionado de novo.
-    setTimeout(function () {
+    function openAuto() {
       if (tapped) return;
       track('auto');
-      setTimeout(function () { if (!tapped) location.href = target; }, 350);
-    }, 1400);
+      if (isMobile) location.href = target;
+      else setTimeout(function () { location.href = target; }, 350);
+    }
+    if (isMobile) {
+      // Celular: abre assim que o Pixel carregar, ou em no máximo 0,4s. A
+      // página continua aberta atrás do app e termina de enviar os eventos.
+      var started = Date.now();
+      (function wait() {
+        if ((window.fbq && fbq.callMethod) || Date.now() - started >= 400) openAuto();
+        else setTimeout(wait, 25);
+      })();
+    } else {
+      // Computador: a página é trocada pelo site, então espera o envio.
+      setTimeout(openAuto, 1400);
+    }
 
     // Continua aqui depois de alguns segundos: oferece baixar o app.
     if (isMobile) {
