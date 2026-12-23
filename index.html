@@ -1,7 +1,7 @@
 <!--
   Página ponte do Croc Franguinho com rastreador iFood → Meta.
   Pixel 1478929617115234, PageView + ViewContent, ClickIFood uma única vez
-  e redirecionamento para a loja em ~1,75s. Antes de redirecionar, envia a
+  e abertura da loja no app do iFood em ~1,75s. Antes de abrir, envia a
   sessão do clique ao rastreador via sendBeacon (fbclid, _fbp, _fbc, UTMs).
 -->
 <!doctype html>
@@ -55,27 +55,60 @@
     } catch (e) { /* rastreamento nunca pode travar o pedido */ }
   }
 
-  var clickSent = false;
-  function goToIfood(method) {
-    if (clickSent) return;
-    clickSent = true;
+  // Endereço que abre a loja dentro do app do iFood.
+  var STORE_ID = IFOOD_STORE_URL.split('/').pop();
+  var PLAY_STORE = 'https://play.google.com/store/apps/details?id=br.com.brainweb.ifood';
+  var APP_STORE = 'https://apps.apple.com/br/app/ifood/id483017239';
+  var ua = navigator.userAgent || '';
+  var isAndroid = /Android/i.test(ua);
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isMobile = isAndroid || isIOS;
+  // Android: sem o app, vai para a Play Store. Computador: site da loja.
+  var target = isAndroid
+    ? 'intent://restaurant/' + STORE_ID + '#Intent;scheme=ifood;package=br.com.brainweb.ifood;S.browser_fallback_url=' + encodeURIComponent(PLAY_STORE) + ';end'
+    : isIOS ? 'ifood://restaurant/' + STORE_ID : IFOOD_STORE_URL;
+
+  // Rastreador e ClickIFood: uma única vez por visita (clique ou automático).
+  var tracked = false;
+  function track(method) {
+    if (tracked) return;
+    tracked = true;
     sendClickSession();
-    fbq('trackCustom', 'ClickIFood', { method: method });
-    setTimeout(function () { location.href = IFOOD_STORE_URL; }, 350);
+    try { fbq('trackCustom', 'ClickIFood', { method: method }); } catch (e) { /* idem */ }
   }
 
   document.addEventListener('DOMContentLoaded', function () {
     var btn = document.getElementById('open');
-    if (btn) btn.addEventListener('click', function (ev) { ev.preventDefault(); goToIfood('click'); });
-    // Redirecionamento automático em ~1,4s + 350ms do evento = ~1,75s (igual ao atual).
-    setTimeout(function () { goToIfood('auto'); }, 1400);
+    btn.href = target;
+    // O toque segue o link na hora, sem espera: no iPhone, o navegador do
+    // Instagram só deixa abrir o app no próprio toque. Funciona também
+    // depois da tentativa automática.
+    var tapped = false;
+    btn.addEventListener('click', function () { tapped = true; track('click'); });
+
+    // Abertura automática em ~1,4s + 350ms do evento = ~1,75s.
+    // Quem já tocou no botão não é redirecionado de novo.
+    setTimeout(function () {
+      if (tapped) return;
+      track('auto');
+      setTimeout(function () { if (!tapped) location.href = target; }, 350);
+    }, 1400);
+
+    // Continua aqui depois de alguns segundos: oferece baixar o app.
+    if (isMobile) {
+      document.getElementById('store').href = isAndroid ? PLAY_STORE : APP_STORE;
+      setTimeout(function () {
+        if (!document.hidden) document.getElementById('dl').hidden = false;
+      }, 4000);
+    }
   });
 </script>
-<style>body{font-family:system-ui,sans-serif;text-align:center;padding:48px 16px}a{display:inline-block;background:#ea1d2c;color:#fff;padding:14px 22px;border-radius:10px;text-decoration:none;font-weight:600}</style>
+<style>body{font-family:system-ui,sans-serif;text-align:center;padding:48px 16px}#open{display:inline-block;background:#ea1d2c;color:#fff;padding:14px 22px;border-radius:10px;text-decoration:none;font-weight:600}</style>
 </head>
 <body>
 <h1>Croc Franguinho 🍗</h1>
 <p>Frango crocante na panko em Vila Velha — delivery hoje, 18h às 23h.</p>
 <a id="open" href="https://www.ifood.com.br/delivery/vila-velha-es/croc-franguinho-residencial-coqueiral/47cd4bb0-b243-41c9-886e-483bc3a9c356">Continuar: abrir no app do iFood</a>
+<p id="dl" hidden>Ainda não tem o app? <a id="store" href="#">Baixe o iFood aqui</a></p>
 </body>
 </html>
